@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JARVIS MOBILE</title>
+    <style>
+        :root {
+            --glow: #00e5ff;
+            --bg: #01080e;
+        }
+
+        body {
+            background: var(--bg);
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column; /* Барои телефон амудӣ */
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Қисми болоӣ - Реактор */
+        .header-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, #002b36 0%, #01080e 100%);
+            padding: 20px;
+        }
+
+        .arc-reactor {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid var(--glow);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px var(--glow);
+            position: relative;
+        }
+
+        .core-circle {
+            width: 110px;
+            height: 110px;
+            border: 3px dashed var(--glow);
+            border-radius: 50%;
+            animation: spin 10s linear infinite;
+        }
+
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        #display-text {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 229, 255, 0.1);
+            border-radius: 10px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid var(--glow);
+            font-size: 1rem;
+            min-height: 50px;
+            box-sizing: border-box;
+        }
+
+        /* Қисми поёнӣ - Фармонҳо */
+        .sidebar {
+            height: 40vh; /* 40 фоизи экран барои тугмаҳо */
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 2px solid var(--glow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar h2 {
+            padding: 10px;
+            margin: 0;
+            color: var(--glow);
+            text-align: center;
+            font-size: 1rem;
+            text-transform: uppercase;
+            background: rgba(0, 229, 255, 0.1);
+        }
+
+        .cmd-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Ду тугмагӣ дар як қатор */
+            gap: 8px;
+        }
+
+        .cmd-btn {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            color: #fff;
+            padding: 12px 5px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            -webkit-tap-highlight-color: transparent; /* Барои телефон */
+        }
+
+        .cmd-btn:active {
+            background: var(--glow);
+            color: black;
+        }
+
+        .status {
+            font-size: 0.6rem;
+            text-align: center;
+            padding: 5px;
+            color: var(--glow);
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="header-main" id="mainBg">
+        <div class="arc-reactor" id="powerBtn">
+            <div class="core-circle"></div>
+            <div style="position: absolute; font-size: 40px; color: var(--glow);">⚡</div>
+        </div>
+        <div id="display-text">Ҷарвиз омода аст. Яке аз 50 фармонро пахш кунед.</div>
+    </main>
+
+    <aside class="sidebar">
+        <h2>ФАРМОНҲО</h2>
+        <div class="cmd-list" id="btnContainer"></div>
+        <div class="status">JARVIS MOBILE v4.5 | SYSTEM ONLINE</div>
+    </aside>
+
+    <script>
+        const display = document.getElementById('display-text');
+        const mainBg = document.getElementById('mainBg');
+
+        // Махзани фармонҳо (ҳамон 50 фармон)
+        const jarvisDatabase = {
+            "Салом": { talk: "Привет, сэр. Я на связи.", action: null },
+            "Вақт": { talk: () => "Сейчас " + new Date().toLocaleTimeString(), action: null },
+            "Сана": { talk: () => "Сегодня " + new Date().toLocaleDateString(), action: null },
+            "Ютуб": { talk: "Открываю Ютуб.", action: () => window.location.href = 'https://youtube.com' },
+            "Гугл": { talk: "Запускаю Гугл.", action: () => window.location.href = 'https://google.com' },
+            "Инстаграм": { talk: "Перехожу в Инстаграм.", action: () => window.location.href = 'https://instagram.com' },
+            "Телеграм": { talk: "Открываю Телеграм.", action: () => window.location.href = 'https://web.telegram.org' },
+            "ТикТок": { talk: "Открываю ТикТок.", action: () => window.location.href = 'https://tiktok.com' },
+            "Мусиқӣ": { talk: "Включаю музыку.", action: () => window.location.href = 'https://music.youtube.com' },
+            "Обу ҳаво": { talk: "Проверяю погоду.", action: () => window.location.href = 'https://google.com/search?q=погода' },
+            "Кӣ туро сохт?": { talk: "Меня создал мой хозяин.", action: null },
+            "Хазила": { talk: "Почему компьютер пришел к врачу? У него был вирус!", action: null },
+            "Режими Сурх": { talk: "Боевой режим.", action: () => mainBg.style.background = "#400" },
+            "Режими Кабуд": { talk: "Стандартный режим.", action: () => mainBg.style.background = "radial-gradient(circle, #002b36 0%, #01080e 100%)" },
+            "Фейсбук": { talk: "Открываю Фейсбук.", action: () => window.location.href = 'https://facebook.com' },
+            "Википедия": { talk: "Открываю Википедию.", action: () => window.location.href = 'https://wikipedia.org' },
+            "Тарҷумон": { talk: "Запускаю переводчик.", action: () => window.location.href = 'https://translate.google.com' },
+            "Gmail": { talk: "Проверяю почту.", action: () => window.location.href = 'https://mail.google.com' },
+            "Кино": { talk: "Приятного просмотра.", action: () => window.location.href = 'https://rezka.ag' },
+            "Бозиҳо": { talk: "Запускаю игры.", action: () => window.location.href = 'https://poki.com' },
+            "Ҳисобкунак": { talk: "Открываю калькулятор.", action: () => window.location.href = 'https://www.google.com/search?q=calculator' },
+            "Курси асъор": { talk: "Проверяю курс.", action: () => window.location.href = 'https://google.com/search?q=курс+валют' },
+            "Харита": { talk: "Загружаю карту.", action: () => window.location.href = 'https://maps.google.com' },
+            "Хабарҳо": { talk: "Загружаю новости.", action: () => window.location.href = 'https://news.google.com' },
+            "GitHub": { talk: "GitHub открыт.", action: () => window.location.href = 'https://github.com' },
+            "ChatGPT": { talk: "Связываюсь с коллегой.", action: () => window.location.href = 'https://chat.openai.com' },
+            "WhatsApp": { talk: "Открываю Ватсап.", action: () => window.location.href = 'https://web.whatsapp.com' },
+            "Твиттер": { talk: "Открываю X.", action: () => window.location.href = 'https://twitter.com' },
+            "Pinterest": { talk: "Открываю Пинтерест.", action: () => window.location.href = 'https://pinterest.com' },
+            "AliExpress": { talk: "Иду на рынок Али.", action: () => window.location.href = 'https://aliexpress.com' },
+            "Wildberries": { talk: "Открываю Вайлбериз.", action: () => window.location.href = 'https://wildberries.ru' },
+            "Spotify": { talk: "Запускаю Спотифай.", action: () => window.location.href = 'https://spotify.com' },
+            "Netflix": { talk: "Запускаю Нетфликс.", action: () => window.location.href = 'https://netflix.com' },
+            "Яндекс": { talk: "Открываю Яндекс.", action: () => window.location.href = 'https://yandex.ru' },
+            "Кинопоиск": { talk: "Ищу фильм.", action: () => window.location.href = 'https://kinopoisk.ru' },
+            "Twitch": { talk: "Открываю Твич.", action: () => window.location.href = 'https://twitch.tv' },
+            "Discord": { talk: "Запускаю Дискорд.", action: () => window.location.href = 'https://discord.com' },
+            "Календарь": { talk: "Смотрю календарь.", action: () => window.location.href = 'https://calendar.google.com' },
+            "Reddit": { talk: "Открываю Реддит.", action: () => window.location.href = 'https://reddit.com' },
+            "StackOverflow": { talk: "Ищу код.", action: () => window.location.href = 'https://stackoverflow.com' },
+            "Roblox": { talk: "Запускаю Роблокс.", action: () => window.location.href = 'https://roblox.com' },
+            "Zoom": { talk: "Подключаюсь к Зум.", action: () => window.location.href = 'https://zoom.us' },
+            "Adobe": { talk: "Запускаю Адоби.", action: () => window.location.href = 'https://adobe.com' },
+            "Суръати нет": { talk: "Проверяю интернет.", action: () => window.location.href = 'https://speedtest.net' },
+            "Дуои хайр": { talk: "Всего доброго, сэр.", action: null },
+            "Ту доноӣ": { talk: "Спасибо, сэр.", action: null },
+            "Чӣ кор?": { talk: "Жду ваших команд.", action: null },
+            "Ман кистам?": { talk: "Вы мой босс.", action: null },
+            "Статус": { talk: "Все системы в норме.", action: null },
+            "Навсозӣ": { talk: "Перезагружаюсь.", action: () => location.reload() }
+        };
+
+        const container = document.getElementById('btnContainer');
+        Object.keys(jarvisDatabase).forEach((key) => {
+            const btn = document.createElement('div');
+            btn.className = 'cmd-btn';
+            btn.innerText = key;
+            btn.onclick = () => runCommand(key);
+            container.appendChild(btn);
+        });
+
+        function speak(text) {
+            const synth = window.speechSynthesis;
+            // Дар телефон бояд аввал овозро "бедор" кунем
+            synth.cancel(); 
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'ru-RU';
+            utter.rate = 1.0;
+            synth.speak(utter);
+            display.innerText = text;
+        }
+
+        function runCommand(key) {
+            const data = jarvisDatabase[key];
+            const talkText = typeof data.talk === 'function' ? data.talk() : data.talk;
+            
+            speak(talkText);
+            
+            if (data.action) {
+                setTimeout(() => {
+                    data.action();
+                }, 1800);
+            }
+        }
+        
+        // Барои телефон: вақте бори аввал экранро пахш мекунад, овоз фаъол мешавад
+        document.body.addEventListener('click', function() {
+            console.log("Audio Context Activated");
+        }, {once: true});
+    </script>
+</body>
+</html>
